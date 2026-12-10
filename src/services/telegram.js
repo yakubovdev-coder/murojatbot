@@ -3,24 +3,50 @@ const { escapeHtml, nowTashkent } = require('../utils/helpers');
 const { status } = require('../keyboards/admin');
 
 function formatApplication(app, currentStatus) {
-  const files = app.files?.length ? `${app.files.length} ta fayl biriktirilgan` : 'Biriktirilmagan';
-  let text = `━━━━━━━━━━━━━━━━━━\n🏛 <b>BULOQBOSHI TUMANI HOKIMLIGI</b>\n📩 <b>YANGI FUQAROLAR MUROJAATI</b>\n━━━━━━━━━━━━━━━━━━\n\n`+
-    `🆔 Murojaat raqami: <b>${escapeHtml(app.id)}</b>\n\n👤 F.I.SH: ${escapeHtml(app.name)}\n📞 Telefon: ${escapeHtml(app.phone)}\n📍 Mahalla: ${escapeHtml(app.mahalla)}\n📂 Yo‘nalish: ${escapeHtml(app.category)}\n\n📝 <b>MUROJAAT MAZMUNI:</b>\n${escapeHtml(app.message)}\n\n📎 Biriktirilgan fayllar: ${files}\n🕒 Sana: ${escapeHtml(app.createdAt)}\n`;
-  if (currentStatus) text += `\n📌 Holat: <b>${escapeHtml(currentStatus.label)}</b>\n🕒 Holat yangilangan: ${escapeHtml(currentStatus.at)}\n`;
-  return `${text}\n━━━━━━━━━━━━━━━━━━\n📌 BULOQBOSHI TUMANI HOKIMLIGI\n━━━━━━━━━━━━━━━━━━`;
+  const files = (app.files || []).filter((file) => file.type === 'video' || file.type === 'document');
+  const lines = [
+    '🏛 <b>BULOQBOSHI TUMANI HOKIMLIGI</b>',
+    '📨 <b>YANGI MUROJAAT</b>',
+    '',
+    `🆔 Raqam: <b>${escapeHtml(app.id)}</b>`,
+    '',
+    '👤 <b>Fuqaro</b>',
+    `F.I.Sh.: ${escapeHtml(app.name)}`,
+    `Telefon: ${escapeHtml(app.phone)}`,
+    `Mahalla: ${escapeHtml(app.mahalla)}`,
+    '',
+    `📂 <b>Yo‘nalish:</b> ${escapeHtml(app.category)}`,
+    '',
+    '📝 <b>Murojaat matni</b>',
+    escapeHtml(app.message),
+    '',
+    `📎 Video yoki hujjat: ${files.length ? `${files.length} ta` : 'yo‘q'}`,
+    `🕒 Qabul qilindi: ${escapeHtml(app.createdAt)}`
+  ];
+  if (currentStatus) lines.push('', `📌 Holat: <b>${escapeHtml(currentStatus.label)}</b>`, `🕒 Yangilandi: ${escapeHtml(currentStatus.at)}`);
+  return lines.join('\n');
 }
 
-async function sendApplication(bot, app) {
-  const sent = await bot.telegram.sendMessage(config.groupId, formatApplication(app), { parse_mode: 'HTML', ...status(app.id) });
+async function sendApplication(telegram, app) {
+  const sent = await telegram.sendMessage(config.groupId, formatApplication(app), { parse_mode: 'HTML', ...status(app.id) });
   app.groupMessageId = sent.message_id;
-  if (app.files?.length) {
-    for (let i = 0; i < app.files.length; i += 10) {
-      const media = app.files.slice(i, i + 10).map((file) => ({ type: file.type, media: file.file_id }));
-      if (media.length === 1) {
-        const one = media[0];
-        const method = one.type === 'photo' ? 'sendPhoto' : one.type === 'video' ? 'sendVideo' : 'sendDocument';
-        await bot.telegram[method](config.groupId, one.media, { caption: `📎 ${app.id} — ilova (${i + 1}/${app.files.length})` });
-      } else await bot.telegram.sendMediaGroup(config.groupId, media);
+  const files = (app.files || []).filter((file) => file.type === 'video' || file.type === 'document');
+  for (const type of ['video', 'document']) {
+    const typedFiles = files.filter((file) => file.type === type);
+    for (let i = 0; i < typedFiles.length; i += 10) {
+      const batch = typedFiles.slice(i, i + 10);
+      const caption = `📎 ${app.id} — ${type === 'video' ? 'video' : 'hujjat'} (${i + 1}/${typedFiles.length})`;
+      if (batch.length === 1) {
+        const method = type === 'video' ? 'sendVideo' : 'sendDocument';
+        await telegram[method](config.groupId, batch[0].file_id, { caption });
+      } else {
+        const media = batch.map((file, index) => ({
+          type,
+          media: file.file_id,
+          ...(index === 0 ? { caption } : {})
+        }));
+        await telegram.sendMediaGroup(config.groupId, media);
+      }
     }
   }
   return sent;

@@ -8,11 +8,11 @@ const { sendApplication } = require('../services/telegram');
 
 const keyFor = (ctx) => `${ctx.chat.id}:${ctx.from.id}`;
 function summary(app) {
-  return `Ma’lumotlaringizni tekshiring:\n\n👤 F.I.SH: ${app.name}\n📞 Telefon: ${app.phone}\n📍 Mahalla: ${app.mahalla}\n📂 Yo‘nalish: ${app.category}\n\n📝 Murojaat:\n${app.message}\n\n📎 Biriktirilgan fayllar: ${app.files.length ? `${app.files.length} ta` : 'yo‘q'}\n\nYuborishni tasdiqlaysizmi?`;
+  const attachments = app.files.filter((file) => file.type !== 'photo');
+  return `📋 MUROJAAT MA’LUMOTLARI\n\n👤 F.I.Sh.: ${app.name}\n📞 Telefon: ${app.phone}\n📍 Mahalla: ${app.mahalla}\n📂 Yo‘nalish: ${app.category}\n\n📝 Murojaat matni:\n${app.message}\n\n📎 Video yoki hujjat: ${attachments.length ? `${attachments.length} ta` : 'biriktirilmagan'}\n\nMa’lumotlar to‘g‘rimi? Yuborishni tasdiqlang.`;
 }
 function mediaFrom(ctx) {
   const m = ctx.message;
-  if (m.photo?.length) return { type: 'photo', file_id: m.photo[m.photo.length - 1].file_id };
   if (m.video) return { type: 'video', file_id: m.video.file_id };
   if (m.document) return { type: 'document', file_id: m.document.file_id };
   return null;
@@ -45,7 +45,7 @@ function registerApplication(bot) {
     await ctx.reply('Murojaatingiz yuborilmoqda…');
     try {
       app.id = await store.nextId(); app.createdAt = nowTashkent();
-      await sendApplication(ctx.bot, app);
+      await sendApplication(ctx.telegram, app);
       await store.set(app.id, { ...app, status: null });
       await store.remove(key);
       return ctx.reply(`Murojaatingiz Buloqboshi tumani hokimligiga muvaffaqiyatli yuborildi.\n\nMurojaat raqamingiz: ${app.id}\n\nMurojaatingiz uchun rahmat.`, mainKeyboard);
@@ -72,7 +72,7 @@ function registerApplication(bot) {
     if (app.step === 'files') {
       if (text === '✅ Davom etish') return next();
       const media = mediaFrom(ctx);
-      if (!media) return ctx.reply('Foto, video yoki hujjat yuboring. Biriktirishni tugatgach ✅ Davom etish tugmasini bosing.', kb.attachments());
+      if (!media) return ctx.reply('Rasm biriktirish o‘chirilgan. Video yoki hujjat yuboring yoxud ✅ Davom etish tugmasini bosing.', kb.attachments());
       if (app.files.length >= 10) return ctx.reply('Bir murojaatga ko‘pi bilan 10 ta fayl biriktirish mumkin.', kb.attachments());
       app.files.push(media); await store.set(key, app);
       return ctx.reply(`Fayl qabul qilindi (${app.files.length}/10). Yana fayl yuboring yoki ✅ Davom etish tugmasini bosing.`, kb.attachments());
@@ -101,8 +101,8 @@ function registerApplication(bot) {
     }
     if (app.step === 'message') {
       if (!validText(text)) return ctx.reply('Murojaatni batafsilroq yozing (kamida 10 ta belgi).');
-      app.message = text.slice(0, 3500); app.step = 'files'; await store.set(key, app);
-      return ctx.reply('6/6. Foto, video yoki hujjat biriktirishingiz mumkin. Bu ixtiyoriy. Tugatgach davom eting.', kb.attachments());
+      app.message = text.slice(0, 3000); app.step = 'files'; await store.set(key, app);
+      return ctx.reply('6/6. Video yoki hujjatni ixtiyoriy biriktiring. Rasm qabul qilinmaydi. Tugatgach ✅ Davom etish tugmasini bosing.', kb.attachments());
     }
     if (app.step === 'confirm') return ctx.reply(summary(app), kb.confirm());
     return next();

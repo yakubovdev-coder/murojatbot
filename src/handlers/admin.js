@@ -5,6 +5,7 @@ const { notifyStatus } = require('../services/notification');
 const { nowTashkent } = require('../utils/helpers');
 const { status: statusKeyboard } = require('../keyboards/admin');
 const users = require('../services/users');
+const { renderStatistics, sendStatisticsPhoto } = require('../services/statistics-image');
 
 const composing = new Set();
 const drafts = new Map();
@@ -36,7 +37,15 @@ function registerAdmin(bot) {
   bot.command('stats', async (ctx) => {
     if (!isAuthorized(ctx)) return ctx.reply('Bu komanda faqat guruhdagi ruxsatli mas’ullar uchun.');
     const [stats, recipients] = await Promise.all([store.statistics(), users.list()]);
-    return ctx.reply(`📊 <b>BULOQBOSHI BOTI STATISTIKASI</b>\n\n👥 Botni ishga tushirgan foydalanuvchilar: <b>${recipients.length}</b>\n📩 Jami yuborilgan murojaatlar: <b>${stats.total}</b>\n🖼 Murojaatlardagi rasmlar: <b>${stats.photos}</b>\n🟢 Hal qilingan: <b>${stats.resolved}</b>\n🔴 Rad etilgan: <b>${stats.rejected}</b>\n🟡 Ko‘rib chiqilmoqda: <b>${stats.review}</b>`, { parse_mode: 'HTML' });
+    const updatedAt = nowTashkent();
+    const chart = await renderStatistics(stats, recipients.length, updatedAt);
+    const caption = `📊 Buloqboshi tumani hokimligi\n\n👥 Foydalanuvchilar: ${recipients.length}\n📩 Jami murojaatlar: ${stats.total}\n📎 Video va hujjatlar: ${stats.attachments}\n🟢 Hal qilindi: ${stats.resolved}\n🔴 Rad etildi: ${stats.rejected}\n🟡 Ko‘rib chiqilmoqda: ${stats.review}`;
+    try {
+      await sendStatisticsPhoto(ctx.chat.id, chart, caption);
+    } catch (error) {
+      console.error(`[statistika rasmi] ${error.message}`);
+      return ctx.reply(caption);
+    }
   });
 
   bot.command('send', async (ctx) => {
@@ -122,7 +131,7 @@ function registerAdmin(bot) {
     const state = { ...states[key], at: nowTashkent(), by: ctx.from.id };
     app.status = state; await store.set(id, app);
     await ctx.editMessageText(formatApplication(app, state), { parse_mode: 'HTML', ...statusKeyboard(id) });
-    await notifyStatus(ctx.bot, app, state);
+    await notifyStatus(ctx.telegram, app, state);
     return ctx.answerCbQuery(`Holat yangilandi: ${state.label}`);
   });
 }

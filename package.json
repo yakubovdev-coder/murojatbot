@@ -3,7 +3,15 @@
   "version": "1.0.0",
   "description": "Buloqboshi tumani hokimligi uchun rasmiy murojaatlar Telegram boti",
   "main": "src/bot.js",
-  "scripts": { "start": "node src/bot.js" },
-  "engines": { "node": ">=20" },
-  "dependencies": { "dotenv": "^16.4.7", "telegraf": "^4.16.3" }
+  "scripts": {
+    "start": "node src/bot.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "sharp": "^0.35.6",
+    "telegraf": "^4.16.3"
+  }
 }

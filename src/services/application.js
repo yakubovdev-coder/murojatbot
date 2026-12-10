@@ -29,12 +29,12 @@ async function all() { await applicationsReady; return applications; }
 async function statistics() {
   const data = await all();
   const submitted = Object.entries(data).filter(([key, value]) => key.startsWith('#') && value?.id);
-  const stats = { total: submitted.length, resolved: 0, rejected: 0, review: 0, photos: 0 };
+  const stats = { total: submitted.length, resolved: 0, rejected: 0, review: 0, attachments: 0 };
   for (const [, app] of submitted) {
     if (app.status?.label === 'Hal qilindi') stats.resolved += 1;
     else if (app.status?.label === 'Rad etildi') stats.rejected += 1;
     else stats.review += 1;
-    stats.photos += (app.files || []).filter((file) => file.type === 'photo').length;
+    stats.attachments += (app.files || []).filter((file) => file.type === 'video' || file.type === 'document').length;
   }
   return stats;
 }
