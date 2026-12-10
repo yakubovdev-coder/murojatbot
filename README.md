@@ -45,9 +45,10 @@ Bot polling usulida ishlaydi. Hostingda jarayon doimiy ishlashini ta’minlang. 
 - `data/active_applications.json` — tugallanmagan suhbatlar va murojaat holati uchun minimal texnik JSON saqlovi; parallel yozishlar vaqtinchalik faylga atomik yozish bilan ketma-ketlashtiriladi.
 - `data/users.json` — `/start` qilgan foydalanuvchilarning chat IDlari; `/stats` va ommaviy e’lon uchun kerak bo‘ladi.
 - `/stats` va `/send` faqat `GROUP_ID` dagi guruhdan ishlaydi; Telegram foydalanuvchi IDlarini `.env` ga kiritish shart emas. Holat tugmalarini faqat Telegram guruh administratorlari bosishi mumkin. Buning uchun botni guruhga administrator qilib qo‘shing.
-- Har bir murojaatga 10 tagacha rasm, video yoki hujjat biriktirish mumkin. Fayllar guruhga Telegram `file_id` orqali uzatiladi.
-- Mas’ul `/stats` ni guruhda yozib, foydalanuvchilar, jami murojaatlar, kelgan rasmlar va holatlar kesimidagi sonlarni ko‘radi. Holati hali belgilanmagan murojaatlar ham ko‘rib chiqilayotganlar soniga qo‘shiladi.
+- Har bir murojaatga 10 tagacha video yoki hujjat biriktirish mumkin. Rasm biriktirish o‘chirilgan. Ilovalar guruhga Telegram `file_id` orqali uzatiladi.
+- Guruhda `/stats` buyrug‘i statistikani grafik PNG infografika va uning ostidagi qisqa raqamli izoh bilan yuboradi. Holati hali belgilanmagan murojaatlar ham ko‘rib chiqilayotganlar soniga qo‘shiladi.
 - Ommaviy e’lon uchun guruhda `/send` yozing, bot so‘raganda matn yoki bitta media xabarini yuboring va tasdiqlang. Matnni komandaga qo‘shib `/send E’lon matni` shaklida ham yuborish mumkin. Bot xabarni `/start` qilgan foydalanuvchilarga navbat bilan yuborib, yetkazilgan va yetkazilmagan sonini bildiradi.
 
 Bot tokeni va shaxsiy sozlamalarni `.env` ichida saqlang; bu fayl Git’dan `.gitignore` orqali chiqarilgan.
 # murojatbot
+"# murojatbot" 
