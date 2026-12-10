@@ -53,3 +53,4 @@ Bot tokeni va shaxsiy sozlamalarni `.env` ichida saqlang; bu fayl Git’dan `.gi
 # murojatbot
 "# murojatbot" 
 "# murojatbot" 
+"# buloqboshi-hokimlik" 
