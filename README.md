@@ -32,6 +32,10 @@ npm start
 
 Bot polling usulida ishlaydi. Hostingda jarayon doimiy ishlashini ta’minlang. Yangilanishlar yo‘qolmasligi uchun `data/` papkasini saqlab qoling va zaxiralang.
 
+### Render
+
+Render Web Service ishlatilganda bot `PORT` muhit o‘zgaruvchisidagi portni `0.0.0.0` da ochadi (`/health` health endpointi). Start command `npm start` bo‘lsin. Telegram polling shu HTTP endpoint bilan bitta jarayonda ishlaydi; `PORT` ni qo‘lda belgilash shart emas.
+
 ## Foydalanuvchi buyruqlari
 
 - `/start` — asosiy menyu.
