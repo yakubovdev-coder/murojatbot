@@ -52,3 +52,4 @@ Bot polling usulida ishlaydi. Hostingda jarayon doimiy ishlashini ta’minlang. 
 Bot tokeni va shaxsiy sozlamalarni `.env` ichida saqlang; bu fayl Git’dan `.gitignore` orqali chiqarilgan.
 # murojatbot
 "# murojatbot" 
+"# murojatbot" 
